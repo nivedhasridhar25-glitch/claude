@@ -145,12 +145,41 @@ export function buildSeed() {
     };
   });
 
+  const wsFile = (n, kb) => ({ name: n, size: kb * 1024, type: n.endsWith('.pdf') ? 'application/pdf' : 'image/png' });
   const worksheets = [
-    { id: 'WS-001', title: 'Grade 5 Math · Fractions Practice', grade: '5', subject: 'Mathematics', teacherId: 'TCH-003', dueDate: '2026-04-26', assignedTo: '5-A', attachments: 2 },
-    { id: 'WS-002', title: 'Grade 8 Science · Chemical Reactions', grade: '8', subject: 'Science', teacherId: 'TCH-005', dueDate: '2026-04-28', assignedTo: '8-B', attachments: 1 },
-    { id: 'WS-003', title: 'Grade 10 English · Comprehension Set 3', grade: '10', subject: 'English', teacherId: 'TCH-002', dueDate: '2026-04-25', assignedTo: '10-A', attachments: 3 },
-    { id: 'WS-004', title: 'Grade 3 Tamil · Letter Formation', grade: '3', subject: 'Tamil', teacherId: 'TCH-007', dueDate: '2026-04-24', assignedTo: '3-A', attachments: 1 },
-    { id: 'WS-005', title: 'Grade 12 Physics · Electromagnetic Induction', grade: '12', subject: 'Physics', teacherId: 'TCH-011', dueDate: '2026-04-30', assignedTo: '12-A', attachments: 4 },
+    { id: 'WS-001', title: 'Grade 5 Math · Fractions Practice', grade: '5', subject: 'Mathematics', teacherId: 'TCH-003', dueDate: '2026-04-26', assignedTo: '5-A', instructions: 'Complete all exercises. Show your working for each problem.', attachments: [wsFile('fractions-practice.pdf', 420), wsFile('worked-examples.pdf', 210)] },
+    { id: 'WS-002', title: 'Grade 8 Science · Chemical Reactions', grade: '8', subject: 'Science', teacherId: 'TCH-005', dueDate: '2026-04-28', assignedTo: '8-B', instructions: 'Balance the equations and identify the reaction type.', attachments: [wsFile('chem-reactions.pdf', 540)] },
+    { id: 'WS-003', title: 'Grade 10 English · Comprehension Set 3', grade: '10', subject: 'English', teacherId: 'TCH-002', dueDate: '2026-04-25', assignedTo: '10-A', instructions: 'Read the passages and answer the questions in complete sentences.', attachments: [wsFile('comprehension-set-3.pdf', 310), wsFile('answer-sheet.pdf', 80), wsFile('reference.png', 150)] },
+    { id: 'WS-004', title: 'Grade 3 Tamil · Letter Formation', grade: '3', subject: 'Tamil', teacherId: 'TCH-007', dueDate: '2026-04-24', assignedTo: '3-A', instructions: 'Practice the given letters. Return signed by parent.', attachments: [wsFile('tamil-letters.pdf', 620)] },
+    { id: 'WS-005', title: 'Grade 12 Physics · Electromagnetic Induction', grade: '12', subject: 'Physics', teacherId: 'TCH-011', dueDate: '2026-04-30', assignedTo: '12-A', instructions: 'Solve all numerical problems. Include circuit diagrams where required.', attachments: [wsFile('emi-problems.pdf', 480), wsFile('formula-sheet.pdf', 110), wsFile('diagram-1.png', 220), wsFile('diagram-2.png', 190)] },
+  ];
+
+  const questionPapers = [
+    { id: 'QP-001', title: 'Grade 10 Mathematics · Mid-term', grade: '10', subject: 'Mathematics', authorId: 'TCH-003', createdOn: '2026-04-10', examDate: '2026-05-12', duration: 180, totalMarks: 100,
+      status: 'approved', reviewerId: 'PRIN', reviewedOn: '2026-04-14', reviewComments: 'Good balance of difficulty. Approved.',
+      sections: [
+        { title: 'Section A · MCQ (20 marks)', questions: 10, marks: 20 },
+        { title: 'Section B · Short answer (30 marks)', questions: 6, marks: 30 },
+        { title: 'Section C · Long answer (50 marks)', questions: 5, marks: 50 },
+      ] },
+    { id: 'QP-002', title: 'Grade 12 Physics · Unit Test 2', grade: '12', subject: 'Physics', authorId: 'TCH-011', createdOn: '2026-04-16', examDate: '2026-04-30', duration: 90, totalMarks: 50,
+      status: 'submitted', reviewerId: null, reviewedOn: null, reviewComments: '',
+      sections: [
+        { title: 'Section A · MCQ (10 marks)', questions: 10, marks: 10 },
+        { title: 'Section B · Numericals (40 marks)', questions: 5, marks: 40 },
+      ] },
+    { id: 'QP-003', title: 'Grade 8 Science · Chapter 5', grade: '8', subject: 'Science', authorId: 'TCH-005', createdOn: '2026-04-18', examDate: '2026-05-05', duration: 60, totalMarks: 40,
+      status: 'changes_requested', reviewerId: 'PRIN', reviewedOn: '2026-04-19', reviewComments: 'Section B has two questions overlapping in scope. Revise Q3 and Q5.',
+      sections: [
+        { title: 'Section A · Definitions (15 marks)', questions: 5, marks: 15 },
+        { title: 'Section B · Descriptive (25 marks)', questions: 5, marks: 25 },
+      ] },
+    { id: 'QP-004', title: 'Grade 5 English · Term Test', grade: '5', subject: 'English', authorId: 'TCH-002', createdOn: '2026-04-19', examDate: '2026-05-08', duration: 90, totalMarks: 60,
+      status: 'draft', reviewerId: null, reviewedOn: null, reviewComments: '',
+      sections: [
+        { title: 'Section A · Grammar (20 marks)', questions: 10, marks: 20 },
+        { title: 'Section B · Composition (40 marks)', questions: 2, marks: 40 },
+      ] },
   ];
 
   const todos = [
@@ -206,6 +235,7 @@ export function buildSeed() {
     feeStructure,
     feeCollections,
     worksheets,
+    questionPapers,
     todos,
     broadcasts,
     reportCards,

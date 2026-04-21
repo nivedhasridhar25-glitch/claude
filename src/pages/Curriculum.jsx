@@ -11,22 +11,32 @@ export default function Curriculum() {
     return data.grades[4];
   }, [session, data]);
   const [grade, setGrade] = useState(defaultGrade);
+  const [q, setQ] = useState('');
 
   const curr = data.curriculum.find((c) => c.grade === grade);
+  const n = q.trim().toLowerCase();
+  const subjects = curr?.subjects.filter((s) => !n || s.name.toLowerCase().includes(n) || s.units.some((u) => u.title.toLowerCase().includes(n))) || [];
 
   return (
     <>
       <PageHeader
         title="Curriculum"
         subtitle={`Unit-wise syllabus & progress for Grade ${grade}`}
-        actions={
+      />
+      <div className="card p-4 mb-4 flex flex-wrap gap-3 items-end">
+        <div className="flex-1 min-w-60">
+          <label className="label">Search subject or unit</label>
+          <input className="input" placeholder="e.g. Mathematics, Foundations" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">Grade</label>
           <select className="input" value={grade} onChange={(e) => setGrade(e.target.value)}>
             {data.grades.map((g) => <option key={g}>{g}</option>)}
           </select>
-        }
-      />
+        </div>
+      </div>
       <div className="grid md:grid-cols-2 gap-4">
-        {curr?.subjects.map((sub) => {
+        {subjects.map((sub) => {
           const done = Math.round(sub.units.reduce((a, u) => a + u.progressPct, 0) / sub.units.length);
           return (
             <div key={sub.name} className="card p-5">

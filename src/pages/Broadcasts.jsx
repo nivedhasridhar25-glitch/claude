@@ -11,15 +11,20 @@ const TYPE_PILL = { event: 'pill-blue', news: 'pill-green', bulletin: 'pill-ambe
 export default function Broadcasts() {
   const { data, session, addBroadcast, deleteBroadcast } = useStore();
   const [type, setType] = useState('all');
+  const [q, setQ] = useState('');
+  const [audience, setAudience] = useState('all');
   const [open, setOpen] = useState(false);
 
   const canPost = ['it', 'principal', 'teacher'].includes(session.role);
 
   const list = useMemo(() => {
+    const needle = q.trim().toLowerCase();
     let xs = data.broadcasts.filter((b) => b.audience.includes(session.role) || ['it', 'principal'].includes(session.role));
     if (type !== 'all') xs = xs.filter((b) => b.type === type);
+    if (audience !== 'all') xs = xs.filter((b) => b.audience.includes(audience));
+    if (needle) xs = xs.filter((b) => b.title.toLowerCase().includes(needle) || b.body.toLowerCase().includes(needle));
     return [...xs].sort((a, b) => (b.pinned - a.pinned) || b.postedOn.localeCompare(a.postedOn));
-  }, [data.broadcasts, session, type]);
+  }, [data.broadcasts, session, type, q, audience]);
 
   return (
     <>
@@ -28,16 +33,32 @@ export default function Broadcasts() {
         subtitle="Events · News · Bulletins — school-wide communications"
         actions={canPost && <button className="btn-primary" onClick={() => setOpen(true)}><Icon name="plus" className="w-4 h-4" />New broadcast</button>}
       />
-      <div className="flex gap-2 mb-4">
-        {['all', ...TYPES].map((t) => (
-          <button
-            key={t}
-            onClick={() => setType(t)}
-            className={`px-3 py-1.5 text-sm rounded-full ${type === t ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-ink-200 text-ink-700'}`}
-          >
-            {t === 'all' ? 'All' : t[0].toUpperCase() + t.slice(1) + 's'}
-          </button>
-        ))}
+      <div className="card p-4 mb-4 flex flex-wrap gap-3 items-end">
+        <div className="flex-1 min-w-60">
+          <label className="label">Search</label>
+          <div className="relative">
+            <Icon name="search" className="w-4 h-4 absolute left-3 top-2.5 text-ink-400" />
+            <input className="input pl-9" placeholder="Title or content" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label className="label">Type</label>
+          <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="all">All</option>
+            {TYPES.map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}
+          </select>
+        </div>
+        {['it', 'principal'].includes(session.role) && (
+          <div>
+            <label className="label">Audience</label>
+            <select className="input" value={audience} onChange={(e) => setAudience(e.target.value)}>
+              <option value="all">All</option>
+              <option value="parent">Parents</option>
+              <option value="teacher">Teachers</option>
+              <option value="student">Students</option>
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">

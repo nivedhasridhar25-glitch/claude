@@ -10,6 +10,7 @@ import MyProfile from './pages/MyProfile.jsx';
 import Teachers from './pages/Teachers.jsx';
 import TeacherDetail from './pages/TeacherDetail.jsx';
 import Worksheets from './pages/Worksheets.jsx';
+import QuestionPapers from './pages/QuestionPapers.jsx';
 import Todos from './pages/Todos.jsx';
 import Timetable from './pages/Timetable.jsx';
 import Curriculum from './pages/Curriculum.jsx';
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="/teachers" element={<Protected><Teachers /></Protected>} />
         <Route path="/teachers/:id" element={<Protected><TeacherDetail /></Protected>} />
         <Route path="/worksheets" element={<Protected><Worksheets /></Protected>} />
+        <Route path="/question-papers" element={<Protected><QuestionPapers /></Protected>} />
         <Route path="/todos" element={<Protected><Todos /></Protected>} />
         <Route path="/timetable" element={<Protected><Timetable /></Protected>} />
         <Route path="/curriculum" element={<Protected><Curriculum /></Protected>} />

@@ -3,13 +3,17 @@ import { buildSeed } from '../data/seed.js';
 
 const StoreCtx = createContext(null);
 
-const STORAGE_KEY = 'tpps.store.v1';
+const STORAGE_KEY = 'tpps.store.v2';
 const SESSION_KEY = 'tpps.session.v1';
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.questionPapers) return parsed;
+    }
+    localStorage.removeItem('tpps.store.v1');
   } catch {}
   return buildSeed();
 }
@@ -41,6 +45,19 @@ export function StoreProvider({ children }) {
     updateTodo: (id, patch) => setData((d) => ({ ...d, todos: d.todos.map((t) => t.id === id ? { ...t, ...patch } : t) })),
     addTodo: (todo) => setData((d) => ({ ...d, todos: [{ ...todo, id: `T-${Date.now()}` }, ...d.todos] })),
     addWorksheet: (ws) => setData((d) => ({ ...d, worksheets: [{ ...ws, id: `WS-${Date.now()}` }, ...d.worksheets] })),
+    addQuestionPaper: (qp) => setData((d) => ({ ...d, questionPapers: [{ ...qp, id: `QP-${Date.now()}`, createdOn: new Date().toISOString().slice(0, 10), status: 'draft', reviewerId: null, reviewedOn: null, reviewComments: '' }, ...d.questionPapers] })),
+    updateQuestionPaper: (id, patch) => setData((d) => ({ ...d, questionPapers: d.questionPapers.map((q) => q.id === id ? { ...q, ...patch } : q) })),
+    submitQuestionPaper: (id) => setData((d) => ({ ...d, questionPapers: d.questionPapers.map((q) => q.id === id ? { ...q, status: 'submitted', reviewComments: '' } : q) })),
+    reviewQuestionPaper: (id, decision, comments, reviewerId) => setData((d) => ({
+      ...d,
+      questionPapers: d.questionPapers.map((q) => q.id === id ? {
+        ...q,
+        status: decision === 'approve' ? 'approved' : 'changes_requested',
+        reviewComments: comments || '',
+        reviewerId,
+        reviewedOn: new Date().toISOString().slice(0, 10),
+      } : q),
+    })),
     addBroadcast: (b) => setData((d) => ({ ...d, broadcasts: [{ ...b, id: `B-${Date.now()}`, postedOn: new Date().toISOString().slice(0, 10) }, ...d.broadcasts] })),
     deleteBroadcast: (id) => setData((d) => ({ ...d, broadcasts: d.broadcasts.filter((b) => b.id !== id) })),
     recordPayment: (invoiceId, amount) => setData((d) => ({

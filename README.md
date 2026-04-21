@@ -24,7 +24,8 @@ A full-featured school management demo app built for **Tharan Pillai Public Scho
 
 - **Students** — filterable roster, 360° profile, report card, attendance heatmap, fee ledger
 - **Faculty** — directory, profile, their worksheets & to-dos
-- **Worksheets** — teachers assign, students submit, parents see due items
+- **Worksheets** — teachers assign with file upload (PDF/images), students submit, parents see due items
+- **Question Papers** — sub-module for exam prep with **Draft → Submit for approval → Approve / Request changes** workflow. Teachers author, Principal/IT review
 - **To-Do** — personal task list per teacher (priority, status, due)
 - **Timetable** — class-wise 6-day × 7-period grid; teachers see their schedule, parents/students see their child's class
 - **Curriculum** — unit-wise progress per subject per grade

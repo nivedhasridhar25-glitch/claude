@@ -9,17 +9,21 @@ export default function Todos() {
   const { data, session, addTodo, updateTodo } = useStore();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState('open');
+  const [priority, setPriority] = useState('all');
+  const [q, setQ] = useState('');
 
   const scoped = useMemo(() => {
     if (session.role === 'teacher') return data.todos.filter((t) => t.teacherId === session.meta.teacherId);
     return data.todos;
   }, [data.todos, session]);
 
-  const rows = scoped.filter((t) =>
-    filter === 'all' ? true :
-    filter === 'done' ? t.status === 'done' :
-    t.status !== 'done'
-  );
+  const rows = scoped.filter((t) => {
+    if (filter === 'open' && t.status === 'done') return false;
+    if (filter === 'done' && t.status !== 'done') return false;
+    if (priority !== 'all' && t.priority !== priority) return false;
+    if (q && !t.title.toLowerCase().includes(q.trim().toLowerCase())) return false;
+    return true;
+  });
 
   return (
     <>
@@ -28,16 +32,31 @@ export default function Todos() {
         subtitle={session.role === 'teacher' ? 'Your action items · due soon first' : 'Action items across faculty'}
         actions={<button className="btn-primary" onClick={() => setOpen(true)}><Icon name="plus" className="w-4 h-4" />New item</button>}
       />
-      <div className="flex gap-2 mb-4">
-        {['open', 'done', 'all'].map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 text-sm rounded-full ${filter === f ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-ink-200 text-ink-700'}`}
-          >
-            {f === 'open' ? 'Open' : f === 'done' ? 'Completed' : 'All'}
-          </button>
-        ))}
+      <div className="card p-4 mb-4 flex flex-wrap gap-3 items-end">
+        <div className="flex-1 min-w-60">
+          <label className="label">Search</label>
+          <div className="relative">
+            <Icon name="search" className="w-4 h-4 absolute left-3 top-2.5 text-ink-400" />
+            <input className="input pl-9" placeholder="Search tasks" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label className="label">Status</label>
+          <select className="input" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="open">Open</option>
+            <option value="done">Completed</option>
+            <option value="all">All</option>
+          </select>
+        </div>
+        <div>
+          <label className="label">Priority</label>
+          <select className="input" value={priority} onChange={(e) => setPriority(e.target.value)}>
+            <option value="all">All</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
       </div>
       <div className="card divide-y divide-ink-100">
         {rows.map((t) => {

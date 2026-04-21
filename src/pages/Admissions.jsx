@@ -13,11 +13,19 @@ export default function Admissions() {
   const { data, updateAdmission, addAdmission } = useStore();
   const [view, setView] = useState('board');
   const [stageFilter, setStageFilter] = useState('all');
+  const [gradeFilter, setGradeFilter] = useState('all');
+  const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
 
-  const rows = useMemo(() =>
-    stageFilter === 'all' ? data.admissions : data.admissions.filter((a) => a.status === stageFilter),
-    [data.admissions, stageFilter]);
+  const filtered = useMemo(() => {
+    const n = q.trim().toLowerCase();
+    return data.admissions.filter((a) => {
+      if (stageFilter !== 'all' && a.status !== stageFilter) return false;
+      if (gradeFilter !== 'all' && a.gradeApplied !== gradeFilter) return false;
+      if (!n) return true;
+      return a.applicantName.toLowerCase().includes(n) || a.parentName.toLowerCase().includes(n) || a.phone.includes(n) || a.id.toLowerCase().includes(n);
+    });
+  }, [data.admissions, stageFilter, gradeFilter, q]);
 
   const counts = STAGES.reduce((acc, s) => { acc[s] = data.admissions.filter((a) => a.status === s).length; return acc; }, {});
 
@@ -41,11 +49,27 @@ export default function Admissions() {
         ))}
       </div>
 
-      <div className="flex gap-2 mb-3">
-        <button onClick={() => setView('board')} className={`px-3 py-1.5 text-sm rounded-full ${view === 'board' ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-ink-200'}`}>Kanban</button>
-        <button onClick={() => setView('list')} className={`px-3 py-1.5 text-sm rounded-full ${view === 'list' ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-ink-200'}`}>List</button>
-        {stageFilter !== 'all' && (
-          <button onClick={() => setStageFilter('all')} className="px-3 py-1.5 text-sm rounded-full bg-ink-100 text-ink-700">Clear filter</button>
+      <div className="card p-4 mb-3 flex flex-wrap gap-3 items-end">
+        <div className="flex-1 min-w-60">
+          <label className="label">Search</label>
+          <div className="relative">
+            <Icon name="search" className="w-4 h-4 absolute left-3 top-2.5 text-ink-400" />
+            <input className="input pl-9" placeholder="Applicant, parent, phone" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label className="label">Grade</label>
+          <select className="input" value={gradeFilter} onChange={(e) => setGradeFilter(e.target.value)}>
+            <option value="all">All</option>
+            {data.grades.map((g) => <option key={g}>{g}</option>)}
+          </select>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => setView('board')} className={`px-3 py-2 text-sm rounded-lg ${view === 'board' ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-ink-200'}`}>Kanban</button>
+          <button onClick={() => setView('list')} className={`px-3 py-2 text-sm rounded-lg ${view === 'list' ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-ink-200'}`}>List</button>
+        </div>
+        {(stageFilter !== 'all' || gradeFilter !== 'all' || q) && (
+          <button onClick={() => { setStageFilter('all'); setGradeFilter('all'); setQ(''); }} className="text-sm text-brand-700 hover:underline">Clear</button>
         )}
       </div>
 
@@ -58,7 +82,7 @@ export default function Admissions() {
                 <span className="text-ink-400">{counts[s]}</span>
               </div>
               <div className="space-y-2 mt-1">
-                {data.admissions.filter((a) => a.status === s).slice(0, 6).map((a) => (
+                {filtered.filter((a) => a.status === s).slice(0, 8).map((a) => (
                   <div key={a.id} className="card p-3">
                     <div className="font-medium text-sm">{a.applicantName}</div>
                     <div className="text-xs text-ink-500">Grade {a.gradeApplied} · {dateShort(a.appliedOn)}</div>
@@ -86,7 +110,7 @@ export default function Admissions() {
               </tr>
             </thead>
             <tbody className="divide-y divide-ink-100">
-              {rows.map((a) => (
+              {filtered.map((a) => (
                 <tr key={a.id} className="row-hover">
                   <td className="td font-medium">{a.applicantName}</td>
                   <td className="td">Grade {a.gradeApplied}</td>
